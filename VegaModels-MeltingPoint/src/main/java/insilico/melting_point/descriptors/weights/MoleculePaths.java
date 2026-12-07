@@ -55,6 +55,8 @@ public class MoleculePaths {
      * @throws GenericFailureException
      */
     public MoleculePaths(InsilicoMolecule Mol) throws GenericFailureException {
+        // Highly cyclic structures are rejected here: enumerating all their paths would not complete
+        Mol.RejectIfTooCyclicForPaths();
 
         Calculate(Mol);
 
