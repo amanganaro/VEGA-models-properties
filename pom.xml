@@ -61,7 +61,6 @@
 <!--        <module>VegaModels-SkinSensitizationSarpy</module>-->
 <!--        <module>VegaModels-SkinSensitizationToxTree</module>-->
 
-
         <!-- ECOTOX        -->
 <!--        <module>VegaModels-AlgaeCombaseClass</module>-->
 <!--        <module>VegaModels-AlgaeCombaseEC50</module>-->
@@ -95,7 +94,6 @@
 <!--        <module>VegaModels-VerhaarToxtree</module>-->
 <!--        <module>VegaModels-ZebrafishCoral</module>-->
 
-
         <!-- FATE        -->
 <!--        <module>VegaModels-HydrolysisCoral</module>-->
 <!--        <module>VegaModels-PersistenceAirCoral</module>-->
@@ -106,7 +104,6 @@
 <!--        <module>VegaModels-PersistenceWaterIRFMN</module>-->
 <!--        <module>VegaModels-PersistenceWaterQuantatitativeIRFMN</module>-->
 <!--        <module>VegaModels-ReadyBioIRFMN</module>-->
-
 
         <!-- PROPERTIES        -->
         <module>VegaModels-HenrysLawCoral</module>
@@ -120,7 +117,6 @@
         <module>VegaModels-MeltingPointKNN</module>
         <module>VegaModels-VapourPressure</module>
         <module>VegaModels-WaterSolubility</module>
-
 
         <!-- OTHER        -->
 <!--        <module>VegaModels-AromataseIRFMN</module>-->
@@ -160,16 +156,18 @@
 <!--        <skipTests>true</skipTests>-->
         <!-- Core version, overridable from the command line: -Dvega.core.version=1.4.x -->
         <vega.core.version>1.4.2</vega.core.version>
+        <!-- Lombok, both for the dependency and the annotation processor -->
+        <lombok.version>1.18.44</lombok.version>
         <!-- Model regression tests (tag model-regression) run only with the "regression" profile -->
         <surefire.groups></surefire.groups>
         <surefire.excludedGroups>model-regression</surefire.excludedGroups>
         <surefire.testFailureIgnore>true</surefire.testFailureIgnore>
-        <model.name.arg>default-value</model.name.arg>
-        <model.make.trainingset>false</model.make.trainingset>
-        <model.additional.tag>VOID</model.additional.tag>
-        <model.artifactId>${project.artifactId}</model.artifactId>
-    </properties>
 
+        <!-- Properties for the automated TS deployment (default: skip) -->
+        <model.name.arg>default-value</model.name.arg>
+        <model.additional.tag>VOID</model.additional.tag>
+        <skip.trainingset>true</skip.trainingset>
+    </properties>
 
     <distributionManagement>
         <repository>
@@ -190,7 +188,6 @@
         </repository>
     </repositories>
 
-
     <dependencies>
 
         <dependency>
@@ -207,16 +204,13 @@
             <scope>test</scope>
         </dependency>
 
-
-
         <!-- https://mvnrepository.com/artifact/org.projectlombok/lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.42</version>
+            <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
-
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -267,89 +261,41 @@
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>1.18.42</version>
+                            <version>${lombok.version}</version>
                         </path>
                     </annotationProcessorPaths>
 
                 </configuration>
 
             </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>2.4</version>
-                <executions>
-                    <execution>
-                        <id>copy-dependencies</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                    </execution>
-<!--                    <execution>-->
-<!--                        <id>unpack</id>-->
-<!--                        <phase>package</phase>-->
-<!--                        <goals>-->
-<!--                            <goal>unpack</goal>-->
-<!--                        </goals>-->
-<!--                        <configuration>-->
-<!--                            <artifactItems>-->
-<!--                                <artifactItem>-->
-<!--                                    <groupId>${project.groupId}</groupId>-->
-<!--                                    <artifactId>${project.artifactId}</artifactId>-->
-<!--                                    <version>${project.version}</version>-->
-<!--                                </artifactItem>-->
-<!--                            </artifactItems>-->
-<!--                        </configuration>-->
-<!--                    </execution>-->
-                </executions>
-            </plugin>
 
-
-            <plugin>
-                <groupId>org.asciidoctor</groupId>
-                <artifactId>asciidoctor-maven-plugin</artifactId>
-                <version>1.5.8</version>
-                <executions>
-                    <execution>
-                        <id>generate-docs</id>
-                        <phase>prepare-package</phase>
-                        <goals>
-                            <goal>process-asciidoc</goal>
-                        </goals>
-                        <configuration>
-                            <backend>html</backend>
-                            <doctype>book</doctype>
-                        </configuration>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.springframework.restdocs</groupId>
-                        <artifactId>spring-restdocs-asciidoctor</artifactId>
-                        <version>2.0.5.RELEASE</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
-
+            <!--
+                Deployment of training set: run the class DeployTrainingSet from the core (devops), that automates
+                the process of reading the TS from the internal txt file of the model, building the TrainingSet object,
+                adding predicted values, and storing the serialized object within the artifact.
+                The automation is executed in the 'prepare-package' lifecycle step so that is included in the artifact
+                if we are installing or deploying.
+                The training set is built only if the property skip.trainingset is set to false, this can be done
+                using the deploy-ts profile.
+            -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>run-java-before-build</id>
-                        <phase>deploy</phase>
+                        <id>build-training-set</id>
+                        <phase>prepare-package</phase>
                         <goals>
                             <goal>java</goal>
                         </goals>
                         <configuration>
-                            <mainClass>insilico.core.devops.DeployConfiguration</mainClass>
-                            <classpathScope>test</classpathScope>
+                            <skip>${skip.trainingset}</skip>
+                            <mainClass>insilico.core.devops.DeployTrainingSet</mainClass>
+                            <classpathScope>compile</classpathScope>
                             <arguments>
                                 <argument>${model.name.arg}</argument>
-                                <argument>${model.make.trainingset}</argument>
                                 <argument>${model.additional.tag}</argument>
-                                <argument>${model.artifactId}</argument>
+                                <argument>${project.packaging}</argument>
                             </arguments>
                         </configuration>
                     </execution>
@@ -371,6 +317,17 @@
     </build>
 
     <profiles>
+
+        <!--
+            Run the procedure to deploy models serialized dat
+        -->
+        <profile>
+            <id>deploy-ts</id>
+            <properties>
+                <skip.trainingset>false</skip.trainingset>
+            </properties>
+        </profile>
+
         <!--
             Model regression tests: mvn test -Pregression [-fae] [-pl VegaModels-XYZ]
               -Dregression.dataset=ts|core   only one dataset (default: both)
@@ -388,6 +345,5 @@
             </properties>
         </profile>
     </profiles>
-
 
 </project>

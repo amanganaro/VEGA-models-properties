@@ -17,43 +17,9 @@
         LogP model based on Meylan work (and implemented in EPI Suite software as KowWin)
     </description>
 
-    <dependencies>
-
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <configuration>
-                    <source>11</source>
-                    <target>11</target>
-
-                </configuration>
-            </plugin>
-
-<!--            <plugin>-->
-<!--                <groupId>org.codehaus.mojo</groupId>-->
-<!--                <artifactId>exec-maven-plugin</artifactId>-->
-<!--                <version>3.0.0</version>-->
-<!--                <executions>-->
-<!--                    <execution>-->
-<!--                        <phase>-->
-<!--                            prepare-package-->
-<!--                        </phase>-->
-<!--                        <goals>-->
-<!--                            <goal>java</goal>-->
-<!--                        </goals>-->
-<!--                    </execution>-->
-<!--                </executions>-->
-<!--                <configuration>-->
-<!--                    <mainClass>mainScriptAlgaeCombase</mainClass>-->
-<!--                </configuration>-->
-<!--            </plugin>-->
-        </plugins>
-    </build>
-
+    <properties>
+        <!-- points to the model Java class, needed for the TS deployment procedure -->
+        <model.name.arg>insilico.meylanlogp.ismLogPMeylan</model.name.arg>
+    </properties>
 
 </project>

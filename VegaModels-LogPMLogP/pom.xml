@@ -12,17 +12,14 @@
     <artifactId>VegaModels-LogPMLogP</artifactId>
     <version>1.0.2</version>
 
-
     <name>LogP model (MLogP)</name>
     <description>
         LogP model based on MLogP descriptor.
     </description>
 
-    <dependencies>
-
-
-
-    </dependencies>
-
+    <properties>
+        <!-- points to the model Java class, needed for the TS deployment procedure -->
+        <model.name.arg>insilico.logp_mlogp.ismLogPMLogP</model.name.arg>
+    </properties>
 
 </project>

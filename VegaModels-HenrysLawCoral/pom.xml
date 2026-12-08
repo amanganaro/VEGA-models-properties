@@ -13,21 +13,15 @@
     <artifactId>VegaModels-HenrysLawCoral</artifactId>
     <version>1.0.1</version>
 
-    <properties>
-        <java.version>17</java.version>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!--
-            False as in every other module: with true the build regenerates ts_henryslaw_coral.dat on every run,
-            rewriting a 54 MB file tracked by Git LFS and leaving the sources different from what was published.
-        -->
-        <model.make.trainingset>false</model.make.trainingset>
-        <model.name.arg>insilico.henryslawcoral.ismHenrysLawCoral</model.name.arg>
-        <model.artifactId>${project.artifactId}</model.artifactId>
-    </properties>
-
     <name>Henry's Law constant (CORAL)</name>
     <description>
     </description>
+
+    <properties>
+        <!-- points to the model Java class, needed for the TS deployment procedure -->
+        <model.name.arg>insilico.henryslawcoral.ismHenrysLawCoral</model.name.arg>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -36,4 +30,5 @@
             <version>2.2</version>
         </dependency>
     </dependencies>
+
 </project>
