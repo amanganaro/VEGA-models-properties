@@ -13,6 +13,7 @@ import insilico.core.knn.insilicoKnnQuantitative;
 import insilico.core.model.InsilicoModel;
 import insilico.core.model.InsilicoModelOutput;
 import insilico.core.model.trainingset.TrainingSet;
+import insilico.core.model.trainingset.TrainingSetBuilder;
 import insilico.core.tools.utils.ModelUtilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -185,16 +186,17 @@ public class ismMeltingPointKnn extends InsilicoModel {
         CurOutput.setAssessmentStatus(InsilicoModelOutput.ASSESS_GRAY);
     }
 
-    @Override
-    public void ProcessTrainingSet() throws Exception {
-        this.setSkipADandTSLoading(false);
-        TrainingSet TSK = new TrainingSet();
-        String TSPath = this.getInfo().getTrainingSetURL();
-        String[] buf = TSPath.split("/");
-        String DatName = buf[buf.length-1];
-        TSPath = TSPath.substring(0, TSPath.length()-3) + "txt";
-        TSK.Build(TSPath, this);
-        TSK.SerializeToFile(DatName);
-    }
 
+    @Override
+    protected TrainingSet BuildTrainingSet(String txtRes) throws Exception {
+
+        // in this model it seems we have a training set + a large test set of compounds for which the
+        // source of exp values is not entirely reliable. Predictions should be made only using the
+        // proper training set - TODO: check with developer and check how to do the main prediction
+
+        this.KNN1.setUseOnlyTraining(true);
+        TrainingSet TS = TrainingSetBuilder.BuildForKNN(txtRes, this, this.KNN1);
+        this.KNN1.setUseOnlyTraining(false);
+        return TS;
+    }
 }
