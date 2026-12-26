@@ -63,7 +63,9 @@ public class ismMeltingPointKnn extends InsilicoModel {
             // Defines results
             this.ResultsSize = 2;
             this.ResultsName = new String[ResultsSize];
-            this.ResultsName[0] = "Predicted melting point [°C]";
+            // The degree sign is written as an escape on purpose: a build that reads this file with the wrong
+            // encoding would otherwise put a mangled unit in the reports.
+            this.ResultsName[0] = "Predicted melting point [\u00B0C]";
             this.ResultsName[1] = "Molecules used for prediction";
 
             // Define AD items
@@ -178,7 +180,7 @@ public class ismMeltingPointKnn extends InsilicoModel {
 
         } else {
 
-            ModelUtilities.SetDefaultAssessment(CurOutput, CurOutput.getResults()[0], "°C");
+            ModelUtilities.SetDefaultAssessment(CurOutput, CurOutput.getResults()[0], "\u00B0C");
 
         }
 
